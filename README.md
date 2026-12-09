@@ -1,4 +1,4 @@
-# Sakthi & Co — Hardware Focus
+# Sakthi & Co — Hardware Category
 
 Cinematic 3D presentation for Sakthi & Co (Kalapatti, Coimbatore), BNI Agaram.
 
