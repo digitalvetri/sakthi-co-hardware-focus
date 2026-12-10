@@ -178,8 +178,11 @@ const S=[
  {k:'Gratitude',t:'Gratitude',wide:1,html:`<p class="d gr">I'm thankful to my family and friends, and truly grateful to be part of this wonderful BNI Agaram family. Each meeting inspires me to grow both personally and professionally. I deeply appreciate the support, referrals and trust that every member shares. Every connection here adds real value to my business journey, helping me learn, collaborate and improve. Together, we are not just building businesses but meaningful relationships based on encouragement and positivity. Thank you all for being a part of my success story — let's continue to grow, connect and achieve great things together as one team.</p><p class="note">Special gratitude to my brother <b>Mr. Jeeva Krishna Moorthy</b> and my mentor <b>Mr. Vivek Seetha Raman</b>.</p>`,cam:[[-20,9,20],[0,2.5,0]],orbit:1,dim:1,roof:1,front:1},
  {k:'Thank you',center:1,html:`<div class="logo"><img alt="Sakthi & Co" src="${document.querySelector('#gate img').src}"></div><h2 class="t"><span class="gt">Thank you</span></h2><p class="tamil">நன்றி</p><p class="cap">Mr. Chandru Manikandan · Sakthi &amp; Co, Kalapatti, Coimbatore</p><p class="d">Your one-stop shop for electrical, plumbing, painting and hardware.</p>`,cam:[[-3.6,5.2,26],[-.5,3.8,0]],orbit:0,roof:1,front:1,dim:0}
 ];
+S.forEach((x,k)=>x.o=k);
+{const ORDER=[0,17,1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,15];const NS=ORDER.map(k=>S[k]);S.length=0;S.push(...NS);
+ S[1].o=0;const L=S[S.length-1];L.fw=1;L.html+=`<p class="note" style="text-align:center;font-size:16px">Thank you · <span style="font-family:'Noto Sans Tamil'">நன்றி</span> — Mr. Chandru Manikandan, Sakthi &amp; Co, Kalapatti, Coimbatore</p>`}
 const N=S.length;
-const SUNEL=[6,5.5,5,5,5,4.5,4.5,4,4,3.5,3,3,2.5,2,1.2,-4,-5.5,-6.5,-8];
+const SUNEL=[6,5.5,5,5,5,4.5,4.5,4,4,3.5,3,3,2.5,2,1.2,-8,-5,-6.5,-8];
 
 /* ================= THREE SETUP ================= */
 const cv=document.getElementById('stage');
@@ -547,7 +550,7 @@ function fxUpdate(dt,t,c,nowMs){const now=nowMs/1000;asmUpdate(now);
  if(rain.visible){const a=rGeo.attributes.position.array;let sp=0;for(let i=0;i<RN;i++){const o=i*6;a[o+1]-=18*dt;a[o+4]-=18*dt;const inX=Math.abs(a[o])<7.2&&st.roof>.5,top=inX&&a[o+2]>-5.3&&a[o+2]<2.4,bal=inX&&a[o+2]>=2.4&&a[o+2]<5.2,fl=top?TOPW+.03:bal?UPY+.02:.05;if(a[o+1]<fl){if(sp<28&&rainA>.4){sp++;const coated=top&&st.coat>.5;emit(a[o],fl,a[o+2],(Math.random()-.5)*.9,.9+Math.random()*1.3,(Math.random()-.5)*.9,coated?[.6,.95,1.3]:[.45,.55,.7],.32,7,1,1,fl)}const y=13+Math.random()*5;a[o+1]=y;a[o+4]=y-.4}}rGeo.attributes.position.needsUpdate=true}
  const lk=(nowMs-boltAt)/1000;if(lk>0&&lk<.7){bolt.intensity=(Math.random()<.55?1:0)*5*(1-lk/.7);if(!thundered){thundered=true;sfx('thunder')}}else bolt.intensity=0;
  scanA=approach(scanA,c===14&&started?1:0,1,dt);scan.visible=scanA>.01;scan.position.y=.1+((t*1.2)%4.4);scanM.opacity=.13*scanA;scanE.material.opacity=.9*scanA;
- if(started&&c===N-1&&now>nextRocket){launch((Math.random()-.5)*18,-3+(Math.random()-.5)*6);nextRocket=now+.6+Math.random()*.9}
+ if(started&&S[cur]&&S[cur].fw&&now>nextRocket){launch((Math.random()-.5)*18,-3+(Math.random()-.5)*6);nextRocket=now+.6+Math.random()*.9}
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y+=r.vy*dt;r.vy-=5*dt;emit(r.x+(Math.random()-.5)*.06,r.y,r.z,(Math.random()-.5)*.3,-1,(Math.random()-.5)*.3,[1,.78,.4],.5,1,1,1.8);if(r.y>=r.h||r.vy<1.5){burst(r.x,r.y,r.z);rockets.splice(i,1)}}
  flash.intensity*=Math.pow(.03,dt);
  for(let i=0;i<FF;i++){const f=fly[i],a=f.a+t*.015*f.s;fPos[i*3]=Math.cos(a)*f.r+Math.sin(t*f.s+f.o)*.5;fPos[i*3+1]=f.y+Math.sin(t*f.s*1.3+f.o)*.35;fPos[i*3+2]=2+Math.sin(a)*f.r+Math.cos(t*f.s+f.o)*.5}fGeo.attributes.position.needsUpdate=true;flies.material.opacity=(.55+.45*Math.sin(t*2.1))*Math.min(1,nightK*1.5+.15);
@@ -591,7 +594,7 @@ function render(s){let h=`<div class="fx"><p class="k">${esc(s.k)}</p>`;
  if(s.html)h+=s.html;if(s.n)h+=`<p class="note">${s.n}</p>`;return h+'</div>'}
 function stagger(){panel.querySelectorAll('.bt').forEach((e,i)=>e.style.animationDelay=(.25+i*.035)+'s')}
 function counters(){panel.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/1600);el.textContent=Math.round(n*ease(k)).toLocaleString('en-IN')+'+';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
-function go(i){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;const s=S[i];const was=cur;cur=i;if(i>=2&&was<2){lightsAt=performance.now()+1500;clicked=false}if(i<2)lightsAt=Infinity;if(i===12&&was!==12){boltAt=performance.now()+2400;thundered=false}if(i===N-1)nextRocket=performance.now()/1000+1.4;
+function go(i){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;const s=S[i];const was=cur;cur=i;const oi=s.o,ow=was>=0?S[was].o:-1;if(oi>=2&&ow<2){lightsAt=performance.now()+1500;clicked=false}if(oi<2)lightsAt=Infinity;if(oi===12&&ow!==12){boltAt=performance.now()+2400;thundered=false}if(s.fw)nextRocket=performance.now()/1000+1.4;
  panel.className=s.wide?'wide':s.center?'center':'';panel.innerHTML=render(s);stagger();if(i===0&&asmFresh){panel.classList.add('late');asmFresh=false}counters();
  [...pips.children].forEach((b,k)=>{b.className=k===i?'on':k<i?'done':''});
  count.innerHTML=`<em>${String(i+1).padStart(2,'0')}</em> / ${N}`;
@@ -600,7 +603,7 @@ function go(i){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;const s=S[i];cons
  if(s.orbit){const d=V(p1.x-t1.x,0,p1.z-t1.z);orbitA=Math.atan2(d.z,d.x)}
  tw=reduce?null:{p0:camP.clone(),t0:camT.clone(),p1,t1,s:performance.now(),d:(i===0&&was<0?4600:2400)};if(reduce){camP.copy(p1);camT.copy(t1)}
  tags.forEach(t=>t.e.classList.remove('on'));
- setTimeout(()=>{if(S[cur]===s)tags.forEach(t=>t.e.classList.toggle('on',t.s.includes(cur)))},reduce?0:1500);
+ setTimeout(()=>{if(S[cur]===s)tags.forEach(t=>t.e.classList.toggle('on',t.s.includes(S[cur].o)))},reduce?0:1500);
  whoosh()}
 
 /* ================= SOUND ================= */
@@ -639,7 +642,7 @@ let offX=0;function applyOffset(){const side=started&&cur>=0&&!S[cur].wide&&!S[c
 const clock=new THREE.Clock();const tmp=V(0,0,0),pv=V(0,0,0);
 const approach=(a,b,sp,dt)=>a+Math.sign(b-a)*Math.min(Math.abs(b-a),sp*dt);
 function frame(){const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime,now=performance.now();
- const s=S[Math.max(0,cur)]||S[0];const c=cur<0?0:cur;const all=c>=14;
+ const s=S[Math.max(0,cur)]||S[0];const c=cur<0?0:s.o;const all=c>=14;
  // camera
  if(tw){const k=Math.min(1,(now-tw.s)/tw.d),e=ease(k);camP.lerpVectors(tw.p0,tw.p1,e);camT.lerpVectors(tw.t0,tw.t1,e);if(k>=1)tw=null}
  else if(s.orbit&&!reduce){orbitA+=dt*.06;const t1=V(...s.cam[1]),p1=V(...s.cam[0]);const r=Math.hypot(p1.x-t1.x,p1.z-t1.z);camP.set(t1.x+Math.cos(orbitA)*r,p1.y,t1.z+Math.sin(orbitA)*r)}
